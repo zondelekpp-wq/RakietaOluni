@@ -6,6 +6,11 @@ Kolorowa gra do nauki tabliczki mnożenia. Różowa rakieta leci przez niebo, a 
 
 ## Jak zainstalować
 
+<img src="qr.png" alt="Kod QR do instalacji" width="320">
+
+Zeskanuj kod aparatem telefonu albo tabletu.
+
+
 - **Android (Chrome):** otwórz link, stuknij menu ⋮ i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.
 - **iPhone / iPad (Safari):** otwórz link, stuknij „Udostępnij” i wybierz „Do ekranu początkowego”.
 - **Tablet z Androidem:** tak samo jak na telefonie.
