@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#3aa8ff">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rakieta Oluni">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Rakieta Oluni</title>
+<script src="family.js"></script>
+<script src="install.js"></script>
 <style>
 /* VOICE occasion: a bright, gentle children's game, cheerful but never pressuring
    IDEA a sticker-book picture of a candy-coloured rocket flying through a sunny sky to number planets
@@ -24,6 +26,7 @@
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--sky);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
+#app{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .hud{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:#fff;box-shadow:0 2px 0 rgba(29,42,74,.08);z-index:3}
 .pill{border:0;border-radius:999px;background:#eef4ff;padding:10px 16px;font-weight:800;min-height:44px}
 .pill:hover{background:#dfeaff}
@@ -61,7 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile.show{outline:6px solid #fff;outline-offset:-6px;animation:pulse .7s infinite}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes pulse{50%{transform:scale(1.04)}}
-.ov{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(29,42,74,.35);z-index:10}
+.ov{position:absolute;inset:0;display:none;place-items:center;padding:16px;background:rgba(29,42,74,.35);z-index:10}
 .ov.on{display:grid}
 .card{background:var(--card);border-radius:28px;width:min(680px,100%);max-height:100%;overflow:auto;padding:clamp(18px,4vw,30px);box-shadow:0 10px 0 rgba(29,42,74,.18)}
 .card h1,.card h2{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
@@ -98,28 +101,42 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{background:#fff0f4;color:#b02a56;border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
 .chips.ok span{background:#e3f7ec;color:#137a4b}
-.inst{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#fff6d6;border:3px solid #ffd23f;border-radius:20px;padding:12px 14px;margin:0 0 14px}
-.inst.on{display:flex}
-.inst p{margin:0;flex:1 1 14em;font-weight:800;font-size:15px}
-.inst .btn{background:#22b573;color:#fff;box-shadow:0 5px 0 #137a4b;padding:10px 18px;font-size:17px;min-height:48px}
+.link{border:0;background:none;padding:0 2px;color:#e03d6e;font-weight:900;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.namerow{display:flex;gap:10px;flex-wrap:wrap}
+.namerow input{flex:1 1 12em;font:inherit;font-size:20px;font-weight:800;color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:10px 14px;min-height:52px;user-select:text}
+.namerow input:focus{outline:none;border-color:var(--blue)}
+.more{display:flex;flex-wrap:wrap;gap:8px}
+.more button,.mbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.more button[aria-pressed=true]{border-color:var(--ink);background:#f4f8ff}
+.morebox{margin-top:10px;font-size:15px}
+.morebox p{margin:8px 0}
+.famapp{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.famapp img{width:44px;height:44px;border-radius:12px;flex:none}
+.famapp div{flex:1}.famapp b{display:block}.famapp small{color:var(--soft);font-weight:700}
+.qrimg{display:block;width:min(220px,70%);margin:8px 0;image-rendering:pixelated}
+.morebox code{display:block;overflow-wrap:anywhere;margin:6px 0;font-weight:700}
+.exbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .note{font-size:14px;color:var(--soft);font-weight:700;margin-top:10px}
+@media(max-width:460px){.hud{gap:6px}.icon{width:40px;height:40px}}
 @media(max-width:420px){.where span{display:none}.stars{font-size:18px;padding:5px 12px 5px 8px}.pill{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.tile.show{animation:none}.tile.bad{animation:none}}
 </style>
 </head>
 <body>
+<div id="app">
 <header class="hud">
-  <button class="pill" id="home">Menu</button>
-  <div class="where"><b id="pName">Rakieta Oluni</b><span id="prog">Gotowa do startu</span></div>
-  <div class="stars" title="Zebrane gwiazdki"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="starN">0</span></div>
-  <button class="icon" id="mus" aria-label="Muzyka włączona"><svg viewBox="0 0 24 24" fill="#1d2a4a"><path d="M9 17.5V5l11-2v12.5" fill="none" stroke="#1d2a4a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path id="musX" d="M3 3l18 18" stroke="#e03d6e" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <button class="icon" id="snd" aria-label="Dźwięk włączony"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d2a4a"/><path id="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+  <button class="pill" id="home" data-t="menu">Menu</button>
+  <div class="where"><b id="pName">Rakieta Oluni</b><span id="prog"></span></div>
+  <div class="stars" id="starsBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="starN">0</span></div>
+  <button class="icon" id="mus"><svg viewBox="0 0 24 24" fill="#1d2a4a" aria-hidden="true"><path d="M9 17.5V5l11-2v12.5" fill="none" stroke="#1d2a4a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path id="musX" d="M3 3l18 18" stroke="#e03d6e" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button class="icon" id="snd"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#1d2a4a"/><path id="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+  <button class="icon" id="gear"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
 
 <section id="stage">
   <canvas id="cv"></canvas>
   <div id="combo"></div>
-  <div id="msg"></div>
+  <div id="msg" aria-live="polite"></div>
   <div id="explain"><div class="ex" id="exBox"></div></div>
 </section>
 
@@ -132,53 +149,77 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <div class="ov on" id="menu"><div class="card">
   <h1>Rakieta Oluni</h1>
-  <p class="lead">Cześć, Olu! Wybierz planetę i leć zbierać gwiazdki. Każde działanie, które sprawi kłopot, wróci za chwilę jeszcze raz, aż zostanie Twoim przyjacielem.</p>
-  <div class="inst" id="inst"><p id="instTxt">Zainstaluj grę na telefonie, żeby mieć ją na ekranie i grać bez internetu.</p><button class="btn" id="instBtn">Zainstaluj grę</button></div>
-  <div class="lab">Dokąd lecimy?</div>
+  <p class="lead"><span id="lead"></span> <button class="link" id="editName" data-t="changeName"></button></p>
+  <div class="lab" data-t="where"></div>
   <div class="planets" id="planets"></div>
-  <div class="lab">Jak lecimy?</div>
+  <div class="lab" data-t="how"></div>
   <div class="seg" id="modes">
-    <button data-m="calm"><b>Spokojny lot</b><span>Bez zegara, 15 działań</span></button>
-    <button data-m="turbo"><b>Turbo lot</b><span>60 sekund na gwiazdki</span></button>
+    <button data-m="calm"><b data-t="calm"></b><span data-t="calmD"></span></button>
+    <button data-m="turbo"><b data-t="turbo"></b><span data-t="turboD"></span></button>
   </div>
-  <div class="lab">Śmieszki</div>
+  <div class="lab" data-t="funL"></div>
   <div class="seg" id="funs">
-    <button data-f="1"><b>Z bąkami</b><span>Kupka, krowa, gołąb i pyrk!</span></button>
-    <button data-f="0"><b>Na grzecznie</b><span>Bez śmiesznych dźwięków</span></button>
+    <button data-f="1"><b data-t="fun1"></b><span data-t="fun1D"></span></button>
+    <button data-f="0"><b data-t="fun0"></b><span data-t="fun0D"></span></button>
   </div>
   <div class="row">
-    <button class="btn go" id="go">Start!</button>
-    <button class="btn" id="toAlbum">Album gwiazd</button>
+    <button class="btn go" id="go" data-t="go"></button>
+    <button class="btn" id="toAlbum" data-t="album"></button>
   </div>
 </div></div>
 
 <div class="ov" id="album"><div class="card">
-  <h2>Album gwiazd</h2>
+  <h2 data-t="album"></h2>
   <p class="lead" id="albLead"></p>
   <div class="grid" id="grid"></div>
   <div class="legend">
-    <span><i style="background:#eef1f6"></i>jeszcze nie</span>
-    <span><i style="background:#ff8fb0"></i>ćwiczymy</span>
-    <span><i style="background:#ffd23f"></i>coraz lepiej</span>
-    <span><i style="background:#7bd389"></i>prawie</span>
-    <span><i style="background:#22b573"></i>opanowane</span>
+    <span><i style="background:#eef1f6"></i><em data-t="lg0"></em></span>
+    <span><i style="background:#ff8fb0"></i><em data-t="lg1"></em></span>
+    <span><i style="background:#ffd23f"></i><em data-t="lg2"></em></span>
+    <span><i style="background:#7bd389"></i><em data-t="lg3"></em></span>
+    <span><i style="background:#22b573"></i><em data-t="lg4"></em></span>
   </div>
   <div class="row">
-    <button class="btn go" id="albBack">Wracam do rakiety</button>
-    <button class="btn" id="reset">Zacznij od nowa</button>
+    <button class="btn go" id="albBack" data-t="albBack"></button>
+    <button class="btn" id="reset"></button>
   </div>
 </div></div>
 
 <div class="ov" id="sum"><div class="card">
-  <h2 id="sumT">Brawo, Olu!</h2>
+  <h2 id="sumT"></h2>
   <div class="big" id="sumBig"></div>
   <div id="sumLists"></div>
   <div class="row">
-    <button class="btn go" id="again">Leć jeszcze raz</button>
-    <button class="btn" id="sumMenu">Inna planeta</button>
-    <button class="btn" id="sumAlbum">Album</button>
+    <button class="btn go" id="again" data-t="again"></button>
+    <button class="btn" id="sumMenu" data-t="other"></button>
+    <button class="btn" id="sumAlbum" data-t="albumShort"></button>
   </div>
 </div></div>
+
+<div class="ov" id="set"><div class="card">
+  <h2 data-t="setT"></h2>
+  <label class="lab" style="display:block" for="nameIn" data-t="nameL"></label>
+  <div class="namerow"><input id="nameIn" maxlength="20" autocomplete="off" spellcheck="false"><button class="btn" id="nameSave" data-t="save"></button></div>
+  <p class="note" data-t="nameD"></p>
+  <div class="lab" data-t="langL"></div>
+  <div class="seg" id="langs"><button data-l="en"><b>English</b></button><button data-l="pl"><b>Polski</b></button></div>
+  <div class="lab" data-t="speakL"></div>
+  <div class="seg" id="speaks">
+    <button data-s="1"><b data-t="speak1"></b><span data-t="speak1D"></span></button>
+    <button data-s="0"><b data-t="speak0"></b><span data-t="speak0D"></span></button>
+  </div>
+  <div class="lab">Rakieta Oluni</div>
+  <div class="more" id="moreBtns">
+    <button data-more="about" data-t="m_about"></button>
+    <button data-more="family" data-t="m_family"></button>
+    <button data-more="share" data-t="m_share"></button>
+    <button data-more="terms" data-t="m_terms"></button>
+    <button data-more="coffee" data-t="m_coffee"></button>
+  </div>
+  <div class="morebox" id="moreBox"></div>
+  <div class="row"><button class="btn go" id="setClose" data-t="done"></button></div>
+</div></div>
+</div>
 
 <script>
 {
@@ -191,14 +232,55 @@ const pl=(n,one,few,many)=>{if(n===1)return one;const d=n%10,h=n%100;return d>=2
 const fmt=k=>k.replace('-',' × ');
 
 const PLANETS=[
-  {id:'rozgrzewka',name:'Planeta Rozgrzewka',desc:'×2, ×5 i ×10',col:'#ff9f43',keys:gen([2,5,10],range(1,10))},
-  {id:'lustro',name:'Planeta Lustro',desc:'×3 i ×4',col:'#4d9cff',keys:gen([3,4],range(1,10))},
-  {id:'kwadracik',name:'Planeta Kwadracik',desc:'od 2 × 2 do 10 × 10',col:'#b56cff',keys:range(2,10).map(n=>key(n,n))},
-  {id:'trudne',name:'Planeta Trudne Sztuki',desc:'×6, ×7, ×8 i ×9',col:'#ff5c8a',keys:gen([6,7,8,9],range(2,10))},
-  {id:'galaktyka',name:'Cała Galaktyka',desc:'wszystko od 2 do 10',col:'#22b573',keys:gen(range(2,10),range(2,10))}
+  {id:'rozgrzewka',col:'#ff9f43',keys:gen([2,5,10],range(1,10))},
+  {id:'lustro',col:'#4d9cff',keys:gen([3,4],range(1,10))},
+  {id:'kwadracik',col:'#b56cff',keys:range(2,10).map(n=>key(n,n))},
+  {id:'trudne',col:'#ff5c8a',keys:gen([6,7,8,9],range(2,10))},
+  {id:'galaktyka',col:'#22b573',keys:gen(range(2,10),range(2,10))}
 ];
+const pName=p=>PN[p.id][S.lang==='pl'?'pl':'en'][0],pDesc=p=>PN[p.id][S.lang==='pl'?'pl':'en'][1];
 
-let S={boxes:{},stars:0,times:[],planet:'rozgrzewka',mode:'calm',sound:true,fun:true,music:true};
+let S={boxes:{},stars:0,times:[],planet:'rozgrzewka',mode:'calm',sound:true,fun:true,music:true,name:'Olunia',lang:null,speak:false};
+const APP_URL='https://zondelekpp-wq.github.io/RakietaOluni/',COFFEE='https://buymeacoffee.com/Hieronim';
+const TX={
+en:{menu:'Menu',ready:'Ready for take-off',prog:'Question {i} of {n}',left:'{t} left',lead:'Hi, {n}! Pick a planet and fly to collect stars. Any sum that gives you trouble comes back again soon, until it becomes your friend.',changeName:'Change name',where:'Where are we flying?',how:'How are we flying?',calm:'Calm flight',calmD:'No clock, 15 questions',turbo:'Turbo flight',turboD:'60 seconds to collect stars',funL:'Silly stuff',fun1:'With toots',fun1D:'Poop, cow, pigeon and parp!',fun0:'Polite mode',fun0D:'No silly sounds',go:'Go!',album:'Star album',albumShort:'Album',
+ lg0:'not yet',lg1:'practising',lg2:'getting better',lg3:'almost',lg4:'mastered',albBack:'Back to the rocket',reset:'Start over',resetSure:'Sure? Tap again',albLead:'Mastered: {d} of 55 sums. Your pace is about {p} s per sum.',albEmpty:'Your stars will grow here. Each sum changes colour as you remember it better.',
+ sumGood:'Bravo, {n}!',sumOk:'Nice flight, {n}!',starsFlight:'stars this flight',starFlight:'star this flight',correct:'correct answers',pace:'your pace',newM:'Newly mastered',trouble:"Let's practise next time",smooth:'Everything went smoothly. Try a harder planet!',again:'Fly again',other:'Another planet',
+ late:'That planet flew away. Look:',funWrong:'Bonk! Poop fell flat on its face. No worries, look:',wrong:'Almost! Look:',next:'Next',listen:'Listen',
+ fastFun:['Great, {n}!','Turbo toot!','Poop is clapping!','Lightning fast!'],fast:['Great, {n}!','Lightning fast!','Awesome!','Bravo, {n}!'],slow:'Right! {q}',rainFun:'Rainbow toot! +1 star each',rain:'Rainbow flight! +1 star each',streak:'Streak {c}',rainbow:'Rainbow! {c}',once:'Once more!',
+ cow:'Moo! Cow on turbo toots!',pigeon:'Splat! A pigeon hit the window!',bonk:'BONK!',yay:'Yay!',farts:['TOOT!','PRRRT!','PARP!','POOF!'],
+ setT:'Settings for grown-ups',nameL:"Child's name",nameD:'The rocket greets and cheers using this name.',save:'Save',saved:'Saved',langL:'Language',speakL:'Read aloud',speak1:'Read sums aloud',speak1D:'Every sum and explanation is read out',speak0:'Only when I tap',speak0D:'Tap the planet or Listen to hear it',
+ m_about:'About',m_family:'PaKu family',m_share:'Share',m_terms:'Terms and privacy',m_coffee:'Buy me a coffee',done:'Done',copy:'Copy link',copied:'Copied',
+ aSound:'Sound',aMusic:'Music',aSettings:'Settings',aStars:'Stars collected',
+ times:'{a} times {b}',is:'{a} times {b} is {c}.',count:'Count in {b}s:'},
+pl:{menu:'Menu',ready:'Gotowa do startu',prog:'Działanie {i} z {n}',left:'Zostało {t}',lead:'Cześć, {n}! Wybierz planetę i leć zbierać gwiazdki. Każde działanie, które sprawi kłopot, wróci za chwilę jeszcze raz, aż zostanie Twoim przyjacielem.',changeName:'Zmień imię',where:'Dokąd lecimy?',how:'Jak lecimy?',calm:'Spokojny lot',calmD:'Bez zegara, 15 działań',turbo:'Turbo lot',turboD:'60 sekund na gwiazdki',funL:'Śmieszki',fun1:'Z bąkami',fun1D:'Kupka, krowa, gołąb i pyrk!',fun0:'Na grzecznie',fun0D:'Bez śmiesznych dźwięków',go:'Start!',album:'Album gwiazd',albumShort:'Album',
+ lg0:'jeszcze nie',lg1:'ćwiczymy',lg2:'coraz lepiej',lg3:'prawie',lg4:'opanowane',albBack:'Wracam do rakiety',reset:'Zacznij od nowa',resetSure:'Na pewno? Kliknij jeszcze raz',albLead:'Opanowane: {d} z 55 działań. Twoje tempo to około {p} s na działanie.',albEmpty:'Tu będą rosły Twoje gwiazdy. Każde działanie zmienia kolor, gdy coraz lepiej je pamiętasz.',
+ sumGood:'Brawo, {n}!',sumOk:'Dobry lot, {n}!',correct:'dobrych odpowiedzi',pace:'Twoje tempo',newM:'Nowe opanowane',trouble:'Poćwiczymy następnym razem',smooth:'Wszystko poszło gładko. Spróbuj trudniejszej planety!',again:'Leć jeszcze raz',other:'Inna planeta',
+ late:'Ta planeta odleciała. Zobacz:',funWrong:'Bęc! Kupka wywaliła się na buzię. Spokojnie, zobacz:',wrong:'Prawie! Zobacz:',next:'Dalej',listen:'Posłuchaj',
+ fastFun:['Super, {n}!','Turbo-bąk!','Kupka bije brawo!','Błyskawica!'],fast:['Super, {n}!','Błyskawica!','Ekstra!','Brawo, {n}!'],slow:'Dobrze! {q}',rainFun:'Tęczowy bąk! +1 gwiazdka za każde',rain:'Tęczowy lot! +1 gwiazdka za każde',streak:'Seria {c}',rainbow:'Tęczowy lot! {c}',once:'Jeszcze raz!',
+ cow:'Muuu! Krowa na turbo-bąkach!',pigeon:'Plask! Gołąb trafił w szybę!',bonk:'BĘC!',yay:'Hura!',farts:['PYRK!','PRRRT!','BĄK!','PUF!'],
+ setT:'Ustawienia dla dorosłych',nameL:'Imię dziecka',nameD:'Rakieta wita i chwali tym imieniem.',save:'Zapisz',saved:'Zapisano',langL:'Język',speakL:'Czytanie na głos',speak1:'Czytaj działania na głos',speak1D:'Każde działanie i wyjaśnienie jest czytane',speak0:'Tylko gdy stuknę',speak0D:'Stuknij planetę albo Posłuchaj',
+ m_about:'O aplikacji',m_family:'Rodzina PaKu',m_share:'Udostępnij',m_terms:'Regulamin i prywatność',m_coffee:'Postaw mi kawę',done:'Gotowe',copy:'Kopiuj link',copied:'Skopiowano',
+ aSound:'Dźwięk',aMusic:'Muzyka',aSettings:'Ustawienia',aStars:'Zebrane gwiazdki',
+ times:'{a} razy {b}',is:'{a} razy {b} to {c}.',count:'Liczymy po {b}:'}};
+const MORE={
+ about:{en:['Rakieta Oluni is a colourful times-tables game. A pink rocket flies through the sky, planets bring multiplication sums, and the child picks the answer.','There is a calm mode with no clock. The game adapts to the child’s own pace, and a sum that causes trouble comes back a little later until it sticks. Mistakes are explained with dots and counting, never punished – a cheerful poop falls on its face instead.',"Who it's for: children learning the times tables (about 6–10), including neurodivergent children, and their grown-ups. It works fully offline and collects no data."],
+  pl:['Rakieta Oluni to kolorowa gra do nauki tabliczki mnożenia. Różowa rakieta leci przez niebo, planety przynoszą działania, a dziecko wybiera odpowiedź.','Jest spokojny tryb bez zegara. Gra dopasowuje się do tempa dziecka, a działanie, które sprawia kłopot, wraca trochę później, aż zostanie w pamięci. Błędy są wyjaśniane kropkami i liczeniem, nigdy karane – zamiast tego wesoła Kupka wywala się na buzię.','Dla kogo: dla dzieci, które uczą się tabliczki mnożenia (ok. 6–10 lat), także neuroatypowych, i ich dorosłych. Działa w pełni offline i nie zbiera żadnych danych.']},
+ terms:{en:['Rakieta Oluni is free. Created by Piotr Żondełek. Contact: zondelek.p.p@gmail.com','Privacy: the app does not collect, send or store any personal data on a server. The child’s name and progress are kept only on this device. No ads, no trackers, no accounts.','© 2026 Piotr Żondełek. All rights reserved. Copying, modifying or redistributing the app or its content without written permission is not allowed. Sharing a link to the app is very welcome.'],
+  pl:['Rakieta Oluni jest darmowa. Autor: Piotr Żondełek. Kontakt: zondelek.p.p@gmail.com','Prywatność: aplikacja nie zbiera, nie wysyła i nie przechowuje żadnych danych osobowych na serwerze. Imię dziecka i postępy są zapisane tylko na tym urządzeniu. Bez reklam, bez śledzenia, bez kont.','© 2026 Piotr Żondełek. Wszelkie prawa zastrzeżone. Kopiowanie, modyfikowanie i rozpowszechnianie aplikacji lub jej treści bez pisemnej zgody jest zabronione. Udostępnianie linku do aplikacji jest bardzo mile widziane.']},
+ coffee:{en:['Everything in Rakieta Oluni is and always will be free. A coffee is voluntary support for the creative process.'],pl:['Wszystko w Rakiecie Oluni jest i zawsze będzie darmowe. Kawa to dobrowolne wsparcie procesu twórczego.']},
+ share:{en:['Scan the code or send the link, and install Rakieta Oluni on another phone or tablet.'],pl:['Zeskanuj kod albo wyślij link i zainstaluj Rakietę Oluni na innym telefonie lub tablecie.']}};
+const PN={rozgrzewka:{en:['Warm-up Planet','×2, ×5 and ×10'],pl:['Planeta Rozgrzewka','×2, ×5 i ×10']},lustro:{en:['Mirror Planet','×3 and ×4'],pl:['Planeta Lustro','×3 i ×4']},kwadracik:{en:['Square Planet','2 × 2 up to 10 × 10'],pl:['Planeta Kwadracik','od 2 × 2 do 10 × 10']},trudne:{en:['Tricky Planet','×6, ×7, ×8 and ×9'],pl:['Planeta Trudne Sztuki','×6, ×7, ×8 i ×9']},galaktyka:{en:['Whole Galaxy','everything from 2 to 10'],pl:['Cała Galaktyka','wszystko od 2 do 10']}};
+const LG=()=>S.lang==='pl'?'pl':'en';
+const N=()=>(String(S.name||'').trim()||'Olunia');
+const T=(k,v)=>{let t=TX[LG()][k];if(t==null)t=TX.en[k];if(typeof t!=='string')return t;return v?t.replace(/\{(\w)\}/g,(m,x)=>v[x]!=null?v[x]:m):t};
+const RND=k=>{const a=T(k);return a[Math.random()*a.length|0].replace('{n}',N())};
+const dec=x=>LG()==='pl'?String(x).replace('.',','):String(x);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* read aloud */
+let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function voiceFor(lg){const c=VOICES.filter(v=>(v.lang||'').replace('_','-').toLowerCase().startsWith(lg.slice(0,2)));if(!c.length)return null;const nice=/female|zosia|ewa|paulina|agnieszka|libby|sonia|serena|kate|martha|hazel|natural|neural|google uk english female/i;return c.find(v=>v.lang.replace('_','-')===lg&&nice.test(v.name))||c.find(v=>nice.test(v.name))||c.find(v=>v.lang.replace('_','-')===lg)||c[0]}
+function speak(text){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const lg=LG()==='pl'?'pl-PL':'en-GB',u=new SpeechSynthesisUtterance(text);u.lang=lg;const v=voiceFor(lg);if(v)u.voice=v;u.rate=.92;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
 const SKEY='rakietaOluni.v1';
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 const load=d=>{let o=d&&d.boxes?d:null;if(!o){try{o=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}}if(o)S=Object.assign(S,o)};
@@ -329,7 +411,7 @@ function drawBubble(now,rx,s){
   cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
   cx.strokeStyle='rgba(29,42,74,.35)';cx.lineWidth=Rb*.1;cx.strokeText(b.text,0,2);
   cx.fillStyle='#fff';cx.fillText(b.text,0,2);
-  if(b.hot){cx.font=`900 ${Math.max(13,Rb*.2)}px ui-rounded,Nunito,system-ui,sans-serif`;const t='Jeszcze raz!',w=cx.measureText(t).width+20,h=Math.max(13,Rb*.2)+12;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-w/2,-Rb-h-6,w,h,h/2);cx.fill();cx.fillStyle='#e03d6e';cx.fillText(t,0,-Rb-h/2-6)}
+  if(b.hot){cx.font=`900 ${Math.max(13,Rb*.2)}px ui-rounded,Nunito,system-ui,sans-serif`;const t=T('once'),w=cx.measureText(t).width+20,h=Math.max(13,Rb*.2)+12;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-w/2,-Rb-h-6,w,h,h/2);cx.fill();cx.fillStyle='#e03d6e';cx.fillText(t,0,-Rb-h/2-6)}
   cx.restore();cx.globalAlpha=1;
 }
 
@@ -365,8 +447,8 @@ function kupka(now,s){
     cx.fillStyle='#e03d6e';cx.beginPath();cx.arc(1,-21,3.5,0,Math.PI);cx.fill()}
   if(dizzy)for(let i=0;i<3;i++){const a=now/180+i*2.1;star(-10+Math.cos(a)*24,-74+Math.sin(a)*8,6,'#ffd23f')}
   cx.restore();
-  if(k.m==='fall'&&q>.12&&q<.6)comic('BĘC!',x+70*s,y-70*s,Math.max(22,30*s),.18,'#ffd23f');
-  if(k.m==='cheer'&&q<.9)comic('Hura!',x,y-100*s,Math.max(18,22*s),-.1,'#fff');
+  if(k.m==='fall'&&q>.12&&q<.6)comic(T('bonk'),x+70*s,y-70*s,Math.max(22,30*s),.18,'#ffd23f');
+  if(k.m==='cheer'&&q<.9)comic(T('yay'),x,y-100*s,Math.max(18,22*s),-.1,'#fff');
 }
 
 function cow(x,y,s,now){
@@ -395,9 +477,9 @@ function bird(x,y,s,now){
 function events(now,dt,s,rx,ry){
   if(!ev)return;const p=(now-ev.t0)/ev.dur;if(p>=1){ev=null;return}
   if(ev.type==='cow'){const x=W+90-(W+200)*p,y=H*.27+Math.sin(p*12)*10;cow(x,y,s*.9,now);if(now-(ev.lp||0)>260){ev.lp=now;puff(x+44*s,y+4*s,3,1)}}
-  else{const x=-40+(W+80)*p,y=H*.12+Math.sin(p*9)*8;bird(x,y,s*.9,now);if(!ev.done&&x>=rx){ev.done=1;splat=now;sfx.splat();say('Plask! Gołąb trafił w szybę!')}}
+  else{const x=-40+(W+80)*p,y=H*.12+Math.sin(p*9)*8;bird(x,y,s*.9,now);if(!ev.done&&x>=rx){ev.done=1;splat=now;sfx.splat();say(T('pigeon'))}}
 }
-function startEvent(){if(ev||!FUN())return;const now=performance.now();if(Math.random()<.5){ev={type:'cow',t0:now,dur:6500};sfx.moo();sfx.fart(1.4);sfx.fart(3.2);setTimeout(()=>say('Muuu! Krowa na turbo-bąkach!'),300)}else ev={type:'bird',t0:now,dur:3200}}
+function startEvent(){if(ev||!FUN())return;const now=performance.now();if(Math.random()<.5){ev={type:'cow',t0:now,dur:6500};sfx.moo();sfx.fart(1.4);sfx.fart(3.2);setTimeout(()=>say(T('cow')),300)}else ev={type:'bird',t0:now,dur:3200}}
 
 /* ---------- game ---------- */
 const tiles=[0,1,2,3].map(i=>$('t'+i));
@@ -426,6 +508,7 @@ function nextQ(){
   tiles.forEach((t,i)=>{t.className='tile';t.querySelector('span').textContent=q.opts[i]});
   bubble={text:a+' × '+b,x:0,born:performance.now(),col:BCOL[(Math.random()*BCOL.length)|0],hot,pop:0,idle:false};
   R.locked=false;hud();
+  if(S.speak)setTimeout(()=>{if(R.q===q)speak(T('times',{a,b}))},350);
   if(R.count>=3&&Math.random()<.2)startEvent()}
 
 let msgT=0;
@@ -450,9 +533,9 @@ function answer(i){
     let n=fast?3:2;if(R.combo>=5)n+=1;addStars(n);
     tiles[i].classList.add('good');
     const nowT=performance.now();bubble.pop=nowT;burst(bubble.x,H*.46,fast?22:14);
-    if(FUN()){kup={m:'cheer',t0:nowT};if(fast){fart={t:nowT,w:['PYRK!','PRRRT!','BĄK!','PUF!'][Math.random()*4|0]};puff(W*.16-45,H*.48,10);sfx.fart(.12)}}
-    if(R.combo===5){sfx.rain();say(FUN()?'Tęczowy bąk! +1 gwiazdka za każde':'Tęczowy lot! +1 gwiazdka za każde')}
-    else{fast?sfx.fast():sfx.good();say(fast?(FUN()?['Super, Olu!','Turbo-bąk!','Kupka bije brawo!','Błyskawica!']:['Super, Olu!','Błyskawica!','Ekstra!','Brawo!'])[Math.random()*4|0]:'Dobrze! '+q.a+' × '+q.b+' = '+q.ans)}
+    if(FUN()){kup={m:'cheer',t0:nowT};if(fast){fart={t:nowT,w:RND('farts')};puff(W*.16-45,H*.48,10);sfx.fart(.12)}}
+    if(R.combo===5){sfx.rain();say(T(FUN()?'rainFun':'rain'))}
+    else{fast?sfx.fast():sfx.good();say(fast?RND(FUN()?'fastFun':'fast'):T('slow',{q:q.a+' × '+q.b+' = '+q.ans}))}
     hud();setTimeout(proceed,650)
   }else{
     R.combo=0;grade(q.key,'wrong');
@@ -473,12 +556,16 @@ function explain(q,late){
   const a=q.a,b=q.b,c=22,w=b*c,h=a*c;
   let dots='';for(let r=0;r<a;r++)for(let k=0;k<b;k++)dots+=`<circle cx="${k*c+c/2}" cy="${r*c+c/2}" r="8" fill="${r%2?'#4d9cff':'#ff5c8a'}"/>`;
   const seq=range(1,a).map(n=>n*b).join(', ');
-  $('exBox').innerHTML=`<p>${late?'Ta planeta odleciała. Zobacz:':FUN()?'Bęc! Kupka wywaliła się na buzię. Spokojnie, zobacz:':'Prawie! Zobacz:'}</p><h3>${a} × ${b} = ${q.ans}</h3><svg viewBox="0 0 ${w} ${h}" width="${Math.min(260,w*1.2)}">${dots}</svg><p>${a} ${pl(a,'rząd','rzędy','rzędów')} po ${b} ${pl(b,'kropce','kropki','kropek')}. Liczymy po ${b}:</p><p class="count">${seq}</p>${R.mode==='calm'?'<div class="row" style="justify-content:center;margin-top:10px"><button class="btn go" id="exNext">Dalej</button></div>':''}`;
+  const rows=LG()==='pl'?`${a} ${pl(a,'rząd','rzędy','rzędów')} po ${b} ${pl(b,'kropce','kropki','kropek')}.`:`${a} ${a===1?'row':'rows'} of ${b} ${b===1?'dot':'dots'}.`;
+  const cnt=T('count',{b});
+  $('exBox').innerHTML=`<p>${esc(T(late?'late':FUN()?'funWrong':'wrong'))}</p><h3>${a} × ${b} = ${q.ans}</h3><svg viewBox="0 0 ${w} ${h}" width="${Math.min(260,w*1.2)}">${dots}</svg><p>${esc(rows)} ${esc(cnt)}</p><p class="count">${seq}</p><div class="exbtns"><button class="btn" id="exListen">${esc(T('listen'))}</button>${R.mode==='calm'?`<button class="btn go" id="exNext">${esc(T('next'))}</button>`:''}</div>`;
+  const exText=`${T('is',{a,b,c:q.ans})} ${rows} ${cnt} ${seq}.`;
+  $('exListen').onclick=()=>speak(exText);if(S.speak)setTimeout(()=>speak(exText),200);
   $('explain').classList.add('on');
   if(R.mode==='calm'){const n=$('exNext');n.onclick=closeExplain;n.focus()}
   else setTimeout(closeExplain,2600)}
 
-function closeExplain(){if(!$('explain').classList.contains('on'))return;$('explain').classList.remove('on');proceed()}
+function closeExplain(){if(!$('explain').classList.contains('on'))return;try{speechSynthesis.cancel()}catch(e){}$('explain').classList.remove('on');proceed()}
 
 function proceed(){
   if(!R.active)return;
@@ -489,19 +576,19 @@ function proceed(){
 let lastHud='';
 function hud(){
   let p;
-  if(!R.active)p='Gotowa do startu';
-  else if(R.mode==='calm')p='Działanie '+Math.min(R.count+1,R.max)+' z '+R.max;
-  else{const s=Math.max(0,Math.ceil((R.endAt-performance.now())/1000));p='Zostało '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  if(!R.active)p=T('ready');
+  else if(R.mode==='calm')p=T('prog',{i:Math.min(R.count+1,R.max),n:R.max});
+  else{const s=Math.max(0,Math.ceil((R.endAt-performance.now())/1000));p=T('left',{t:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')})}
   if(p!==lastHud){$('prog').textContent=p;lastHud=p}
   const cb=$('combo');
-  if(R.active&&R.combo>=2){cb.textContent=(R.combo>=5?'Tęczowy lot! ':'Seria ')+R.combo;cb.className=R.combo>=5?'on rain':'on'}else cb.className='';
+  if(R.active&&R.combo>=2){cb.textContent=T(R.combo>=5?'rainbow':'streak',{c:R.combo});cb.className=R.combo>=5?'on rain':'on'}else cb.className='';
 }
 function tick(now){if(R.active&&R.mode==='turbo'){hud();if(now>=R.endAt&&!R.locked){R.locked=true;end()}}}
 
 function start(){
   const p=planet();
   R={active:true,mode:S.mode,keys:p.keys,count:0,max:15,correct:0,combo:0,stars:0,hot:[],last:null,q:null,locked:true,newMaster:new Set(),trouble:new Set(),endAt:performance.now()+60000};
-  $('pName').textContent=p.name;
+  $('pName').textContent=pName(p);
   show(null);tone(523,.1,'sine',.12);nextQ()}
 
 function end(){
@@ -510,36 +597,38 @@ function end(){
   tiles.forEach(t=>{t.className='tile';t.querySelector('span').textContent='–'});
   hud();sfx.rain();kup={m:'dance',t0:performance.now()};if(FUN())sfx.fart(.6);
   const tot=R.count;
-  $('sumT').textContent=R.correct>=tot*.8?'Brawo, Olu!':'Dobry lot, Olu!';
-  $('sumBig').innerHTML=`<div><b>${R.stars}</b><span>${pl(R.stars,'gwiazdka','gwiazdki','gwiazdek')} w tym locie</span></div><div><b>${R.correct} / ${tot}</b><span>dobrych odpowiedzi</span></div><div><b>${(target()/1000).toFixed(1).replace('.',',')} s</b><span>Twoje tempo</span></div>`;
+  $('sumT').textContent=T(R.correct>=tot*.8?'sumGood':'sumOk',{n:N()});
+  const stw=LG()==='pl'?pl(R.stars,'gwiazdka','gwiazdki','gwiazdek')+' w tym locie':T(R.stars===1?'starFlight':'starsFlight');
+  $('sumBig').innerHTML=`<div><b>${R.stars}</b><span>${esc(stw)}</span></div><div><b>${R.correct} / ${tot}</b><span>${esc(T('correct'))}</span></div><div><b>${dec((target()/1000).toFixed(1))} s</b><span>${esc(T('pace'))}</span></div>`;
   const nm=[...R.newMaster].map(k=>`<span>${fmt(k)}</span>`).join(''),tr=[...R.trouble].map(k=>`<span>${fmt(k)}</span>`).join('');
-  $('sumLists').innerHTML=(nm?`<div class="lab">Nowe opanowane</div><div class="chips ok">${nm}</div>`:'')+(tr?`<div class="lab">Poćwiczymy następnym razem</div><div class="chips">${tr}</div>`:'')+(!nm&&!tr?'<p class="note">Wszystko poszło gładko. Spróbuj trudniejszej planety!</p>':'');
+  $('sumLists').innerHTML=(nm?`<div class="lab">${esc(T('newM'))}</div><div class="chips ok">${nm}</div>`:'')+(tr?`<div class="lab">${esc(T('trouble'))}</div><div class="chips">${tr}</div>`:'')+(!nm&&!tr?`<p class="note">${esc(T('smooth'))}</p>`:'');
   show('sum')}
 
 /* ---------- menus ---------- */
-function show(id){['menu','album','sum'].forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')renderMenu();if(id==='album')renderAlbum()}
+function show(id){['menu','album','sum','set'].forEach(o=>$(o).classList.toggle('on',o===id));if(id==='menu')renderMenu();if(id==='album')renderAlbum();if(id==='set')renderSet()}
 function renderMenu(){
-  $('planets').innerHTML=PLANETS.map(p=>`<button class="pl" data-p="${p.id}" aria-pressed="${p.id===S.planet}"><svg viewBox="0 0 46 46"><ellipse cx="23" cy="25" rx="21" ry="5" fill="none" stroke="${p.col}" stroke-width="3" opacity=".5"/><circle cx="23" cy="23" r="14" fill="${p.col}"/><circle cx="18" cy="18" r="5" fill="#fff" opacity=".35"/></svg><div style="flex:1"><b>${p.name}</b><span>${p.desc}</span><div class="bar"><u style="width:${mastery(p)}%"></u></div></div></button>`).join('');
+  $('planets').innerHTML=PLANETS.map(p=>`<button class="pl" data-p="${p.id}" aria-pressed="${p.id===S.planet}"><svg viewBox="0 0 46 46"><ellipse cx="23" cy="25" rx="21" ry="5" fill="none" stroke="${p.col}" stroke-width="3" opacity=".5"/><circle cx="23" cy="23" r="14" fill="${p.col}"/><circle cx="18" cy="18" r="5" fill="#fff" opacity=".35"/></svg><div style="flex:1"><b>${esc(pName(p))}</b><span>${esc(pDesc(p))}</span><div class="bar"><u style="width:${mastery(p)}%"></u></div></div></button>`).join('');
   $('planets').querySelectorAll('.pl').forEach(b=>b.onclick=()=>{S.planet=b.dataset.p;save();renderMenu()});
   $('modes').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===S.mode);b.onclick=()=>{S.mode=b.dataset.m;save();renderMenu()}});
   $('funs').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.f==='1')===FUN());b.onclick=()=>{S.fun=b.dataset.f==='1';save();renderMenu();if(S.fun){kup={m:'cheer',t0:performance.now()};sfx.fart()}}});
+  $('lead').textContent=T('lead',{n:N()});
   $('pName').textContent='Rakieta Oluni'}
 function renderAlbum(){
   const seen=Object.keys(S.boxes).length,done=Object.values(S.boxes).filter(v=>v===4).length;
-  $('albLead').textContent=seen?`Opanowane: ${done} z 55 działań. Twoje tempo to około ${(target()/1000).toFixed(1).replace('.',',')} s na działanie.`:'Tu będą rosły Twoje gwiazdy. Każde działanie zmienia kolor, gdy coraz lepiej je pamiętasz.';
+  $('albLead').textContent=seen?T('albLead',{d:done,p:dec((target()/1000).toFixed(1))}):T('albEmpty');
   const C=['#ff8fb0','#ff8fb0','#ffd23f','#7bd389','#22b573'];
   let h='<div class="h">×</div>'+range(1,10).map(n=>`<div class="h">${n}</div>`).join('');
   range(1,10).forEach(r=>{h+=`<div class="h">${r}</div>`;range(1,10).forEach(c=>{const b=S.boxes[key(r,c)];h+=b===undefined?`<div>${r*c}</div>`:`<div style="background:${C[b]};color:${b>=3?'#fff':'#1d2a4a'}">${r*c}</div>`})});
-  $('grid').innerHTML=h;$('reset').textContent='Zacznij od nowa';$('reset').dataset.sure=''}
+  $('grid').innerHTML=h;$('reset').textContent=T('reset');$('reset').dataset.sure=''}
 
 $('go').onclick=start;$('again').onclick=start;
 $('toAlbum').onclick=()=>show('album');$('sumAlbum').onclick=()=>show('album');
 $('albBack').onclick=()=>show('menu');$('sumMenu').onclick=()=>show('menu');
 $('home').onclick=()=>{if(R.active){R.active=false;R.locked=true;$('explain').classList.remove('on');bubble.idle=true;bubble.hot=false;bubble.pop=0;R.combo=0;ev=null;kup={m:'idle',t0:0};hud()}show('menu')};
-$('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Na pewno? Kliknij jeszcze raz';return}S.boxes={};S.times=[];S.stars=0;save();$('starN').textContent=0;renderAlbum()};
-const sndIcon=()=>{$('wave').style.display=S.sound?'':'none';$('snd').setAttribute('aria-label',S.sound?'Dźwięk włączony':'Dźwięk wyłączony')};
+$('reset').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent=T('resetSure');return}S.boxes={};S.times=[];S.stars=0;save();$('starN').textContent=0;renderAlbum()};
+const sndIcon=()=>{$('wave').style.display=S.sound?'':'none';$('snd').setAttribute('aria-label',T('aSound'));$('snd').setAttribute('aria-pressed',S.sound)};
 $('snd').onclick=()=>{S.sound=!S.sound;save();sndIcon();if(S.sound){tone(660,.1);musicOn()}else musicOff()};
-const musIcon=()=>{$('musX').style.display=S.music?'none':'';$('mus').setAttribute('aria-label',S.music?'Muzyka włączona':'Muzyka wyłączona')};
+const musIcon=()=>{$('musX').style.display=S.music?'none':'';$('mus').setAttribute('aria-label',T('aMusic'));$('mus').setAttribute('aria-pressed',S.music)};
 $('mus').onclick=()=>{S.music=!S.music;save();musIcon();S.music?musicOn():musicOff()};
 tiles.forEach((t,i)=>t.addEventListener('pointerdown',e=>{e.preventDefault();answer(i)}));
 tiles.forEach((t,i)=>t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();answer(i)}}));
@@ -547,21 +636,45 @@ addEventListener('keydown',e=>{
   if($('explain').classList.contains('on')&&(e.key==='Enter'||e.key===' ')&&R.mode==='calm'){e.preventDefault();closeExplain();return}
   const m={'1':0,'2':1,'3':2,'4':3,q:0,w:1,e:2,r:3}[e.key.toLowerCase()];if(m!==undefined)answer(m)});
 
-const boot=d=>{load(d);$('starN').textContent=S.stars;sndIcon();musIcon();renderMenu();requestAnimationFrame(scene)};
+function applyLang(){
+  document.documentElement.lang=LG();
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=T(el.dataset.t)});
+  $('gear').setAttribute('aria-label',T('aSettings'));$('starsBox').title=T('aStars');
+  sndIcon();musIcon();hud();
+  if($('menu').classList.contains('on'))renderMenu();
+  if($('album').classList.contains('on'))renderAlbum();
+  if($('set').classList.contains('on'))renderSet();
+}
+let backTo='menu';
+function renderSet(){
+  $('nameIn').value=S.name||'';
+  $('langs').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.l===LG());b.onclick=()=>{S.lang=b.dataset.l;save();applyLang()}});
+  $('speaks').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.s==='1')===!!S.speak);b.onclick=()=>{S.speak=b.dataset.s==='1';save();renderSet();if(S.speak)speak(T('times',{a:6,b:7}))}});
+}
+const saveName=()=>{const v=$('nameIn').value.replace(/[<>]/g,'').trim().slice(0,20);S.name=v||'Olunia';$('nameIn').value=S.name;save();const b=$('nameSave');b.textContent=T('saved');setTimeout(()=>b.textContent=T('save'),1200);renderMenu()};
+$('nameSave').onclick=saveName;
+$('nameIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();saveName()}});
+$('gear').onclick=()=>{if($('set').classList.contains('on'))return;backTo=['album','sum'].find(o=>$(o).classList.contains('on'))||'menu';if(R.active)$('home').onclick();$('moreBox').innerHTML='';show('set')};
+$('editName').onclick=()=>{backTo='menu';$('moreBox').innerHTML='';show('set');setTimeout(()=>{try{$('nameIn').focus();$('nameIn').select()}catch(e){}},50)};
+$('setClose').onclick=()=>{if($('nameIn').value.trim()!==String(S.name||'').trim())saveName();show(backTo)};
+$('moreBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('moreBtns').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));showMore(b.dataset.more)});
+async function showMore(k){
+  const L=LG(),box=$('moreBox'),F=window.PaKuFamily;
+  if(k==='family'){
+    if(!F){box.innerHTML='<p>–</p>';return}
+    try{await F.detect()}catch(e){}
+    box.innerHTML=`<p>${esc(F.t('fam_d',L))}</p>`+F.all().map(a=>`<div class="famapp"><img src="${esc(F.icon(a))}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(a.name)}</b><small>${esc(F.desc(a,L))}</small></div>${a.id==='rakieta'?`<small>${esc(F.t('fam_this',L))}</small>`:`<a class="mbtn" href="${esc(F.url(a))}">${esc(F.t(F.used(a.id)?'fam_open':'fam_get',L))}</a>`}</div>`).join('')+`<p><a class="mbtn" href="${esc(F.hub)}">${esc(F.t('fam_hub',L))}</a></p>`;
+    return}
+  let html=MORE[k][L].map(x=>`<p>${esc(x)}</p>`).join('');
+  if(k==='coffee')html+=`<p><a class="mbtn" href="${COFFEE}" target="_blank" rel="noopener">${esc(T('m_coffee'))}</a></p>`;
+  if(k==='share')html+=`<img class="qrimg" src="qr.svg" alt="QR"><code>${APP_URL}</code><button class="mbtn" id="copyLink">${esc(T('copy'))}</button>`;
+  box.innerHTML=html;
+  const c=$('copyLink');if(c)c.onclick=()=>{try{navigator.clipboard.writeText(APP_URL).then(()=>c.textContent=T('copied'),()=>{})}catch(e){}};
+}
+$('cv').addEventListener('pointerdown',e=>{const r=$('cv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,Rb=Math.max(48,Math.min(95,H*.22));if(Math.hypot(x-bubble.x,y-H*.46)<Rb*1.2){const q=R.active&&R.q?R.q:{a:6,b:7};speak(T('times',{a:q.a,b:q.b}))}});
+const boot=d=>{load(d);if(!S.lang)S.lang=/^pl\b/i.test(navigator.language||'')?'pl':'en';if(!S.name)S.name='Olunia';$('starN').textContent=S.stars;applyLang();renderMenu();requestAnimationFrame(scene);try{window.PaKuFamily&&PaKuFamily.refresh()}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
-}
-{
-const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const box=document.getElementById('inst'),txt=document.getElementById('instTxt'),btn=document.getElementById('instBtn');
-const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone()){txt.textContent='Zainstaluj grę na telefonie, żeby mieć ją na ekranie i grać bez internetu.';btn.style.display='';box.classList.add('on')}});
-btn.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;box.classList.remove('on')};
-addEventListener('appinstalled',()=>box.classList.remove('on'));
-if(!standalone()){
-  if(ios){btn.style.display='none';txt.textContent='Na iPhonie i iPadzie: otwórz tę stronę w Safari, stuknij Udostępnij (kwadrat ze strzałką), przewiń w dół i wybierz „Do ekranu początkowego”.';box.classList.add('on')}
-  else setTimeout(()=>{if(!deferred&&!standalone()){btn.style.display='none';txt.textContent='Żeby zainstalować: otwórz tę stronę w Chrome, stuknij ⋮ w rogu i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.';box.classList.add('on')}},3500)}
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
