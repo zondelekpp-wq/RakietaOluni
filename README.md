@@ -16,7 +16,7 @@ Zeskanuj kod aparatem telefonu albo tabletu. Na górze aplikacji pojawi się pas
 ## Co jest w środku
 
 - Imię dziecka do wpisania w ustawieniach (domyślnie Olunia) – rakieta wita i chwali tym imieniem
-- Języki: angielski (domyślny) i polski; na polskim telefonie startuje po polsku
+- Języki: angielski (domyślny), polski, niemiecki, hiszpański, francuski, chiński, ukraiński i łotewski; aplikacja startuje w języku telefonu
 - Czytanie działań i wyjaśnień na głos
 - Spokojny lot (bez zegara, 15 działań) i Turbo lot (60 s); tempo dopasowuje się do dziecka
 - Przy błędzie wyjaśnienie na kropkach i liczenie; trudne działania wracają jako powtórki
