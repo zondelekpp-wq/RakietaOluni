@@ -98,6 +98,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{background:#fff0f4;color:#b02a56;border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
 .chips.ok span{background:#e3f7ec;color:#137a4b}
+.inst{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#fff6d6;border:3px solid #ffd23f;border-radius:20px;padding:12px 14px;margin:0 0 14px}
+.inst.on{display:flex}
+.inst p{margin:0;flex:1 1 14em;font-weight:800;font-size:15px}
+.inst .btn{background:#22b573;color:#fff;box-shadow:0 5px 0 #137a4b;padding:10px 18px;font-size:17px;min-height:48px}
 .note{font-size:14px;color:var(--soft);font-weight:700;margin-top:10px}
 @media(max-width:420px){.where span{display:none}.stars{font-size:18px;padding:5px 12px 5px 8px}.pill{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.tile.show{animation:none}.tile.bad{animation:none}}
@@ -129,6 +133,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="ov on" id="menu"><div class="card">
   <h1>Rakieta Oluni</h1>
   <p class="lead">Cześć, Olu! Wybierz planetę i leć zbierać gwiazdki. Każde działanie, które sprawi kłopot, wróci za chwilę jeszcze raz, aż zostanie Twoim przyjacielem.</p>
+  <div class="inst" id="inst"><p id="instTxt">Zainstaluj grę na telefonie, żeby mieć ją na ekranie i grać bez internetu.</p><button class="btn" id="instBtn">Zainstaluj grę</button></div>
   <div class="lab">Dokąd lecimy?</div>
   <div class="planets" id="planets"></div>
   <div class="lab">Jak lecimy?</div>
@@ -545,6 +550,18 @@ addEventListener('keydown',e=>{
 const boot=d=>{load(d);$('starN').textContent=S.stars;sndIcon();musIcon();renderMenu();requestAnimationFrame(scene)};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+{
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const box=document.getElementById('inst'),txt=document.getElementById('instTxt'),btn=document.getElementById('instBtn');
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone()){txt.textContent='Zainstaluj grę na telefonie, żeby mieć ją na ekranie i grać bez internetu.';btn.style.display='';box.classList.add('on')}});
+btn.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;box.classList.remove('on')};
+addEventListener('appinstalled',()=>box.classList.remove('on'));
+if(!standalone()){
+  if(ios){btn.style.display='none';txt.textContent='Na iPhonie i iPadzie: otwórz tę stronę w Safari, stuknij Udostępnij (kwadrat ze strzałką), przewiń w dół i wybierz „Do ekranu początkowego”.';box.classList.add('on')}
+  else setTimeout(()=>{if(!deferred&&!standalone()){btn.style.display='none';txt.textContent='Żeby zainstalować: otwórz tę stronę w Chrome, stuknij ⋮ w rogu i wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.';box.classList.add('on')}},3500)}
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
